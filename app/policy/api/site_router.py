@@ -1,20 +1,11 @@
-"""来源筛选需要的只读站点列表接口。"""
+"""手动触发规则抓取的接口。"""
 
 from fastapi import APIRouter
 
-from app.policy.api.schema import SiteSummary, SyncResult
-from app.policy.workflow.sync import list_sites, sync_all, sync_site
+from app.policy.api.schema import SyncResult
+from app.policy.workflow.sync import sync_all, sync_site
 
 router = APIRouter()
-
-
-@router.get(
-    "/sites",
-    summary="获取来源列表",
-    response_model=list[SiteSummary],
-)
-async def sites() -> list[SiteSummary]:
-    return await list_sites()
 
 @router.post(
     "/sites/{site_id}/refresh",

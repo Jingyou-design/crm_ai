@@ -1,16 +1,12 @@
-"""政策中心客户端接口（只保留客户端运行所需的部分）。"""
+"""政策中心核心接口。"""
 
-from typing import Annotated
-
-from fastapi import APIRouter, HTTPException, Query, Response
+from fastapi import APIRouter, HTTPException, Response
 from fastapi.responses import FileResponse, HTMLResponse
 
 from app.policy.api.schema import (
     AutoRegisterSiteRequest,
     ContentGenerateRequest,
     GenerateContentsResponse,
-    NotificationPage,
-    NotificationQuery,
     RegisterSiteResponse,
     WechatAccountSearchRequest,
     WechatAccountSearchResponse,
@@ -23,24 +19,12 @@ from app.policy.api.schema import (
 from app.policy.tools import wechat_attachments
 from app.policy.workflow import client as client_workflow
 from app.policy.workflow.sync import (
-    list_notifications,
     register_wechat_source,
     search_wechat_sources,
 )
 from app.policy.workflow.wechat import sync_wechat_draft
 
 router = APIRouter()
-
-
-@router.get(
-    "/notifications",
-    summary="获取通知列表",
-    response_model=NotificationPage,
-)
-async def notifications(
-    request: Annotated[NotificationQuery, Query()],
-) -> NotificationPage:
-    return await list_notifications(request)
 
 
 @router.post(

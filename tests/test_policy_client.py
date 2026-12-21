@@ -7,7 +7,6 @@ from app.main import app
 from app.policy.api import client_router
 from app.policy.api.schema import (
     NewsGenerateResponse,
-    NotificationPage,
     RegisterSiteResponse,
     SiteSummary,
     SyncResult,
@@ -55,20 +54,6 @@ def test_health():
     response = TestClient(app).get("/health")
     assert response.status_code == 200
     assert response.json() == {"status": "ok"}
-
-
-def test_notifications(monkeypatch):
-    page = NotificationPage(items=[], total=0)
-    mocked = AsyncMock(return_value=page)
-    monkeypatch.setattr(client_router, "list_notifications", mocked)
-
-    response = TestClient(app).get("/notifications", params={"limit": 5})
-
-    assert response.status_code == 200
-    assert response.json() == {"items": [], "total": 0}
-    mocked.assert_awaited_once()
-    assert mocked.await_args is not None
-    assert mocked.await_args.args[0].limit == 5
 
 
 def test_generate_contents_returns_news_and_wechat(monkeypatch):
@@ -267,8 +252,49 @@ def test_attachment_routes_are_documented():
     assert "/attachments/{archive_key}/{file_token}" in paths
 
 
-def test_management_and_read_endpoints_are_not_exposed():
+def test_policy_center_core_interface_set():
+    paths = app.openapi()["paths"]
+    policy_paths = {
+        path
+        for path in paths
+        if path not in {"/analyze", "/analyze/export", "/health"}
+    }
+    assert policy_paths == {
+        "/sites/auto-register",
+        "/wechat/session",
+        "/wechat/sources/search",
+        "/wechat/sources",
+        "/sites/{site_id}/refresh",
+        "/refresh",
+        "/contents/generate",
+        "/attachments/{archive_key}",
+        "/attachments/{archive_key}/qrcode.png",
+        "/attachments/{archive_key}/{file_token}",
+        "/wechat/drafts/sync",
+    }
+
+
+def test_removed_interfaces_are_not_exposed():
     client = TestClient(app)
-    assert client.post("/sites").status_code == 405
-    assert client.get("/generation-tasks").status_code == 405
-    assert client.post("/notifications/1/read").status_code == 404
+    paths = app.openapi()["paths"]
+    removed_paths = [
+        "/notifications",
+        "/sites",
+        "/review-batches",
+        "/notifications/submit-review",
+        "/notifications/approve",
+        "/generation-tasks",
+        "/generation-tasks/{task_id}/items",
+        "/generation-tasks/{task_id}/retry",
+        "/generation-items/{item_id}/draft",
+        "/generation-items/{item_id}/workbench-publication",
+        "/workbench-publications",
+        "/learning/grading",
+    ]
+    for path in removed_paths:
+        assert path not in paths
+    assert client.get("/notifications").status_code == 404
+    assert client.get("/sites").status_code == 404
+    assert client.get("/review-batches").status_code == 404
+    assert client.get("/workbench-publications").status_code == 404
+    assert client.post("/learning/grading", json={"questions": []}).status_code == 404
