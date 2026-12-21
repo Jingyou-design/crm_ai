@@ -1,0 +1,36 @@
+[project]
+name = "crm-ai"
+version = "0.1.0"
+description = "CRM AI 客户端接口服务"
+requires-python = ">=3.14"
+dependencies = [
+    "deepagents>=0.7.11,<0.8",
+    "fastapi>=0.116,<1",
+    "langchain-deepseek",
+    "langchain-openai",
+    "lxml>=6.1,<7",
+    "cssselect>=1.3,<2",
+    "pydantic-settings",
+    "pypdf>=6.0,<7",
+    "python-dotenv",
+    "requests>=2.32,<3",
+    "tech-system-utils",
+    "uvicorn>=0.35,<1",
+    "cube-sandbox-backend",
+    "cubesandbox==0.7.0",
+    "python-multipart>=0.0.20,<1",
+    "pillow>=12,<13",
+    "pyzbar>=0.1.9,<1",
+    "qrcode>=8,<9",
+    "tzdata>=2024.1",
+]
+
+[tool.uv.sources]
+cube-sandbox-backend = { path = "vendor/wheels/cube_sandbox_backend-0.1.3-py3-none-any.whl" }
+tech-system-utils = { path = "vendor/wheels/tech_system_utils-0.2.1-py3-none-any.whl" }
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "ruff>=0.9",
+]

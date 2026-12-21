@@ -1,0 +1,8 @@
+*
+!Dockerfile
+!pyproject.toml
+!uv.lock
+!vendor/**
+!app/**
+!skills/**
+**/__pycache__/

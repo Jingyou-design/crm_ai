@@ -1,0 +1,16 @@
+.env
+.idea/
+.claude/
+.venv/
+__pycache__/
+*.pyc
+data/*.db*
+data/wechat_credentials.json
+data/attachments/
+output/
+tmp/
+
+data/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
