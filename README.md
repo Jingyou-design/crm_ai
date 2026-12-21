@@ -13,8 +13,6 @@
 
 ### 政策中心核心接口（11 个）
 
-#### 信息获取与抓取
-
 | 方法 | 路径 | 说明 |
 | --- | --- | --- |
 | POST | `/sites/auto-register` | 分析网站、生成规则、注册来源并执行首次抓取 |
@@ -23,11 +21,6 @@
 | POST | `/wechat/sources` | 添加公众号来源并执行首次抓取 |
 | POST | `/sites/{site_id}/refresh` | 用数据库里已有规则刷新指定站点 |
 | POST | `/refresh` | 用数据库里已有规则刷新全部已启用来源 |
-
-#### AI 生成与内容
-
-| 方法 | 路径 | 说明 |
-| --- | --- | --- |
 | POST | `/contents/generate` | 同时生成网站新闻和公众号草稿，返回 `{ news, wechat }`；新闻正文为 HTML 富文本 `news.content_html` |
 | GET | `/attachments/{archive_key}` | 打开附件预览页 |
 | GET | `/attachments/{archive_key}/qrcode.png` | 获取附件二维码 |

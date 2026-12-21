@@ -8,6 +8,7 @@ from app.policy.api.schema import (
     ContentGenerateRequest,
     GenerateContentsResponse,
     RegisterSiteResponse,
+    SyncResult,
     WechatAccountSearchRequest,
     WechatAccountSearchResponse,
     WechatDraftSyncRequest,
@@ -21,6 +22,8 @@ from app.policy.workflow import client as client_workflow
 from app.policy.workflow.sync import (
     register_wechat_source,
     search_wechat_sources,
+    sync_all,
+    sync_site,
 )
 from app.policy.workflow.wechat import sync_wechat_draft
 
@@ -94,6 +97,24 @@ async def add_wechat_source(
     request: WechatSourceRequest,
 ) -> RegisterSiteResponse:
     return await register_wechat_source(request)
+
+
+@router.post(
+    "/sites/{site_id}/refresh",
+    summary="刷新指定抓取站点",
+    response_model=SyncResult,
+)
+async def refresh_site(site_id: int) -> SyncResult:
+    return await sync_site(site_id)
+
+
+@router.post(
+    "/refresh",
+    summary="刷新全部抓取站点",
+    response_model=list[SyncResult],
+)
+async def refresh_all() -> list[SyncResult]:
+    return await sync_all()
 
 
 @router.get("/attachments/{archive_key}", summary="附件预览页")

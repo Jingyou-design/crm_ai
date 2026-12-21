@@ -14,7 +14,6 @@ from pydantic import ValidationError
 
 from app.analysis.api.router import router as analysis_router
 from app.policy.api.client_router import router as policy_router
-from app.policy.api.site_router import router as policy_site_router
 from app.policy.config import settings as policy_settings
 from app.policy.database import initialize
 from app.policy.workflow.sync import (
@@ -44,7 +43,6 @@ async def lifespan(_: FastAPI):
 
 app = FastAPI(title="CRM AI 客户端接口", lifespan=lifespan)
 app.include_router(policy_router, tags=["policy"])
-app.include_router(policy_site_router, tags=["policy-sites"])
 app.include_router(analysis_router, tags=["analysis"])
 
 
