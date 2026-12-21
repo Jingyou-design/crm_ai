@@ -264,7 +264,6 @@ def test_policy_center_core_interface_set():
         "/wechat/session",
         "/wechat/sources/search",
         "/wechat/sources",
-        "/sites/{site_id}/refresh",
         "/refresh",
         "/contents/generate",
         "/attachments/{archive_key}",
@@ -280,6 +279,7 @@ def test_removed_interfaces_are_not_exposed():
     removed_paths = [
         "/notifications",
         "/sites",
+        "/sites/{site_id}/refresh",
         "/review-batches",
         "/notifications/submit-review",
         "/notifications/approve",
@@ -295,6 +295,7 @@ def test_removed_interfaces_are_not_exposed():
         assert path not in paths
     assert client.get("/notifications").status_code == 404
     assert client.get("/sites").status_code == 404
+    assert client.post("/sites/3/refresh").status_code == 404
     assert client.get("/review-batches").status_code == 404
     assert client.get("/workbench-publications").status_code == 404
     assert client.post("/learning/grading", json={"questions": []}).status_code == 404
@@ -305,11 +306,11 @@ def test_refresh_site(monkeypatch):
     )
     monkeypatch.setattr(client_router, "sync_site", mocked)
 
-    response = TestClient(app).post("/sites/3/refresh")
+    response = TestClient(app).post("/refresh", params={"site_id": 3})
 
     assert response.status_code == 200
-    assert response.json()["site_id"] == 3
-    assert response.json()["new"] == 1
+    assert response.json()[0]["site_id"] == 3
+    assert response.json()[0]["new"] == 1
     mocked.assert_awaited_once_with(3)
 
 

@@ -1,6 +1,6 @@
 """政策中心核心接口。"""
 
-from fastapi import APIRouter, HTTPException, Response
+from fastapi import APIRouter, HTTPException, Query, Response
 from fastapi.responses import FileResponse, HTMLResponse
 
 from app.policy.api.schema import (
@@ -100,20 +100,15 @@ async def add_wechat_source(
 
 
 @router.post(
-    "/sites/{site_id}/refresh",
-    summary="刷新指定抓取站点",
-    response_model=SyncResult,
-)
-async def refresh_site(site_id: int) -> SyncResult:
-    return await sync_site(site_id)
-
-
-@router.post(
     "/refresh",
-    summary="刷新全部抓取站点",
+    summary="刷新抓取站点（传 site_id 刷新指定站点，不传刷新全部）",
     response_model=list[SyncResult],
 )
-async def refresh_all() -> list[SyncResult]:
+async def refresh_sites(
+    site_id: int | None = Query(default=None, gt=0),
+) -> list[SyncResult]:
+    if site_id is not None:
+        return [await sync_site(site_id)]
     return await sync_all()
 
 

@@ -2,7 +2,7 @@
 
 独立的 FastAPI 服务，提供 CRM 客户端运行所需的 AI 接口。服务自带政策中心和企业智能分析代码，不通过 HTTP 调用 crawler_agent / policy / analysis 旧服务。
 
-当前版本暴露 14 个 HTTP 接口：政策中心核心接口 11 个、企业智能分析接口 2 个、健康检查 1 个。
+当前版本暴露 13 个 HTTP 接口：政策中心核心接口 10 个、企业智能分析接口 2 个、健康检查 1 个。
 
 ## 代码目录
 
@@ -11,7 +11,7 @@
 
 ## 接口清单
 
-### 政策中心核心接口（11 个）
+### 政策中心核心接口（10 个）
 
 | 方法 | 路径 | 说明 |
 | --- | --- | --- |
@@ -19,8 +19,7 @@
 | POST | `/wechat/session` | 公众号登录会话：`action=start/status/cancel` |
 | POST | `/wechat/sources/search` | 搜索微信公众号 |
 | POST | `/wechat/sources` | 添加公众号来源并执行首次抓取 |
-| POST | `/sites/{site_id}/refresh` | 用数据库里已有规则刷新指定站点 |
-| POST | `/refresh` | 用数据库里已有规则刷新全部已启用来源 |
+| POST | `/refresh` | 用已有规则刷新站点；传 `site_id` 刷新指定站点，不传刷新全部已启用来源 |
 | POST | `/contents/generate` | 同时生成网站新闻和公众号草稿，返回 `{ news, wechat }`；新闻正文为 HTML 富文本 `news.content_html` |
 | GET | `/attachments/{archive_key}` | 打开附件预览页 |
 | GET | `/attachments/{archive_key}/qrcode.png` | 获取附件二维码 |
